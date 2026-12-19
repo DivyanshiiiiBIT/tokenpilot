@@ -127,3 +127,6 @@ Do not commit `.env.local`, API keys, service-role keys, or other secrets. Valid
 ### Screenshot 2026 12 19 190734
 ![Screenshot 2026 12 19 190734](screenshots/Screenshot 2026-12-19 190734.png)
 
+## Demo Video
+
+[Watch TokenPilot Demo](demo/2026-12-1920-30-42.mp4)
