@@ -115,7 +115,7 @@ export default function Home() {
 
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
-
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         if (Array.isArray(parsed)) {
           // eslint-disable-next-line react-hooks/set-state-in-effect
           setWorkloads(parsed as Workload[]);
