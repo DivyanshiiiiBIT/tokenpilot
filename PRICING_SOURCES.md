@@ -71,3 +71,24 @@ Before submitting this document:
 ## Limitations
 
 Provider pricing can change over time. These references represent the pricing checked on the dates recorded above; they should not be interpreted as a guarantee of future API costs.
+## Pricing verification
+
+All prices are expressed in USD per 1 million tokens unless stated otherwise.
+
+- Pricing source: Official provider documentation.
+- Last checked: [actual verification date].
+- Input and output prices are recorded separately.
+- Caching and batch prices are included where applicable.
+- Unsupported pricing features are marked Not supported.
+- Unverified prices must not be presented as confirmed prices.
+
+## Calculation assumptions
+
+Estimated input cost =
+(Input tokens / 1,000,000) × Input price
+
+Estimated output cost =
+(Output tokens / 1,000,000) × Output price
+
+Estimated total =
+Input cost + Output cost
