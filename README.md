@@ -93,3 +93,48 @@ Add at least three screenshots of:
 ## Demo Video
 
 [Add your project demo video link here]
+
+## Screenshots
+
+The following screenshots showcase TokenPilot's user interface and its core features, from the landing page to AI workload analysis and cost optimisation.
+
+### 1. Homepage
+![Homepage](screenshots/Screenshot%202026-12-19%20190316.png)
+
+### 2. Platform Overview
+![Platform Overview](screenshots/Screenshot%202026-12-19%20190342.png)
+
+### 3. AI Workload Input
+![AI Workload Input](screenshots/Screenshot%202026-12-19%20190405.png)
+
+### 4. Workload Details
+![Workload Details](screenshots/Screenshot%202026-12-19%20190426.png)
+
+### 5. Model Configuration
+![Model Configuration](screenshots/Screenshot%202026-12-19%20190457.png)
+
+### 6. AI Cost Analysis
+![AI Cost Analysis](screenshots/Screenshot%202026-12-19%20190518.png)
+
+### 7. Model Comparison
+![Model Comparison](screenshots/Screenshot%202026-12-19%20190541.png)
+
+### 8. Model Recommendations
+![Model Recommendations](screenshots/Screenshot%202026-12-19%20190604.png)
+
+### 9. Cost Optimisation
+![Cost Optimisation](screenshots/Screenshot%202026-12-19%20190624.png)
+
+### 10. Savings Overview
+![Savings Overview](screenshots/Screenshot%202026-12-19%20190654.png)
+
+### 11. Generated Report
+![Generated Report](screenshots/Screenshot%202026-12-19%20190717.png)
+
+### 12. Lead Capture
+![Lead Capture](screenshots/Screenshot%202026-12-19%20190734.png)
+
+## Demo Video
+
+[Watch the TokenPilot Demo](ADD_YOUR_DEMO_VIDEO_LINK_HERE)
+
