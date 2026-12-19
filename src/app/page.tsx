@@ -1,69 +1,290 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+import { useEffect, useRef, useState } from 'react'
+import Dashboard, { SavingsPreview } from '@/components/figma-dashboard'
+
+const nav = [['Why TokenPilot', '#why'], ['Solutions', '#solutions'], ['How it works', '#how'], ['Resources', '#resources']]
+const primary = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-paper transition-colors hover:bg-mocha'
+const secondary = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-edge px-5 py-3 text-sm font-semibold transition-colors hover:bg-taupe'
+const letters = 'font-mono text-sm font-medium tracking-[0.12em] uppercase'
+const shell = 'mx-auto w-full max-w-[1400px] px-5 sm:px-10 lg:px-14'
+
+function Arrow({ diagonal = false }: { diagonal?: boolean }) {
+  return <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={diagonal ? 'M6 18 18 6M8 6h10v10' : 'M4 12h15m-6-6 6 6-6 6'}/></svg>
+}
+
+function Brand() {
+  return <a href="#top" className="inline-flex min-h-11 items-center gap-2.5 text-[22px] font-bold tracking-[-0.055em]">
+    <span className="grid size-8 place-items-center rounded-full bg-ink text-paper"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><ellipse cx="12" cy="12" rx="8.5" ry="4.5" transform="rotate(-42 12 12)"/><path d="M12 4v16m-5-8h10"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/></svg></span>TokenPilot
+  </a>
+}
+
+function Title({ label, upright, italic }: { label: string; upright: string; italic: string }) {
+  return <div><p className={`${letters} mb-4 text-mocha`}>{label}</p><h2 className="text-[clamp(2.3rem,5vw,4.5rem)] leading-[1.03] font-bold tracking-[-0.065em]">{upright} <em className="font-serif font-normal tracking-[-0.05em] text-mocha">{italic}</em></h2></div>
+}
+
+const features = [
+  { label: 'Savings engine', icon: 'M4 18h16M6 14l4-5 4 3 5-8m-4 0h4v4', text: 'Estimate what different models would cost on the same workload before making a switch.', color: 'bg-sage', target: '#comparison' },
+  { label: 'Quality guardrails', icon: 'M12 22c5-2 8-6 8-10V5l-8-3-8 3v7c0 4 3 8 8 10Zm-4-10 3 3 5-6', text: 'Set a minimum quality score to filter candidates, then validate the shortlist on your own evals.', color: 'bg-lavender', target: '#guardrail' },
+  { label: 'Pricing intelligence', icon: 'M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4', text: 'See how input and output rates contribute to your bill. Compare using sample rates or enter the prices you pay.', color: 'bg-taupe', target: '#comparison' },
+  { label: 'Automation', icon: 'm13 2-8 12h6l-1 8 9-12h-7l1-8Z', text: 'Model how much of your traffic could move to a lower-cost option while retaining your baseline for the rest.', color: 'bg-[#eaddcf]', target: '#routing' },
+]
+const steps = [
+  ['Describe your workload', 'Enter monthly requests, average input and output tokens, and your current model tier.'],
+  ['Set your quality bar', 'Choose a minimum score and compare estimated costs for models that meet it.'],
+  ['Test a routing scenario', 'Adjust the share of traffic you’d move. Use the projected savings to decide what to validate next.'],
+]
+
+ 
+const help = [
+ 
+  [
+    'What is the difference between input and output tokens?',
+    'Input tokens are the text and context sent to a model. Output tokens are the response generated by it. Providers often charge different rates for each, so both affect total cost.',
+  ],
+  [
+    'Why do different AI models have different pricing?',
+    'Model pricing depends on factors such as model architecture, capability, infrastructure, and provider pricing policies. More expensive models are not automatically the best choice for every task.',
+  ],
+  [
+    'What is prompt caching, and how does it reduce costs?',
+    'Prompt caching reuses previously processed portions of a prompt, such as repeated instructions or context. When supported by the provider, cached input may cost less than regular input.',
+  ],
+  [
+    'What is the difference between cache reads and cache writes?',
+    'Cache writes refer to storing prompt content for reuse, while cache reads refer to using previously stored content. Providers may charge different rates for these operations.',
+  ],
+  [
+    'Does a higher quality model always produce better results?',
+    'Not necessarily. Performance depends on the task, prompt, and evaluation criteria. A smaller model may perform well on simple tasks, while complex reasoning may require a more capable model.',
+  ],
+  [
+    'How do I decide the minimum quality level for my workload?',
+    'Set your quality requirement based on the consequences of an incorrect response, task complexity, and evaluation results. Test candidate models on representative examples before selecting one.',
+  ],
+  [
+    'What does batch-eligible traffic mean?',
+    'It is the portion of your workload that can tolerate asynchronous processing instead of requiring an immediate response. The potential savings depend on whether your provider offers discounted batch pricing.',
+  ],
+  [
+    'Why might some optimization options be unavailable for a model?',
+    'Not every provider or model supports the same caching and batch features. Pricing information may also be unavailable. The estimate should only apply an optimization when the required pricing data is available.',
+  ],
+  [
+    'Are the projected savings guaranteed?',
+    'No. They are estimates based on your workload assumptions and the available pricing data. Actual costs can vary with token usage, provider rates, caching behaviour, and production traffic.',
+  ],
+  [
+    'How often should I review my model pricing?',
+    'Review pricing whenever a provider announces a rate change, introduces a new model, or changes its caching and batch policies. Recalculate your estimates using current verified pricing.',
+  ],
+
+]
+
+
+
+const modelBadges = [
+  { name: 'ChatGPT', placement: 'top-[17%] left-[6%] sm:left-[9%]', tint: 'bg-sage text-[#40513b]', delay: '[animation-delay:120ms]' },
+  { name: 'Gemini', placement: 'top-[18%] right-[6%] sm:right-[9%]', tint: 'bg-lavender text-[#524071]', delay: '[animation-delay:250ms]' },
+  { name: 'Claude', placement: 'right-[7%] bottom-[15%] sm:right-[11%]', tint: 'bg-[#f2dccc] text-[#894324]', delay: '[animation-delay:360ms]' },
+] as const
+
+function ModelMark({ name }: { name: typeof modelBadges[number]['name'] }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5">
+    {name === 'ChatGPT' ? <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      {Array.from({ length: 6 }, (_, i) => <path key={i} d="M7.1 9.1V5.8a4.65 4.65 0 0 1 8.34-2.84M9.55 10.56V5.9L12 4.49" transform={`rotate(${i * 60} 12 12)`}/>)}
+    </g> : name === 'Gemini' ? <path fill="currentColor" d="M12 1c.7 6.1 4.9 10.3 11 11-6.1.7-10.3 4.9-11 11-.7-6.1-4.9-10.3-11-11C7.1 11.3 11.3 7.1 12 1Z"/> : <g stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+      <path d="m12 11 1-9m-2 8L8 3m2 8L4 6m6 6-8 .5m9 .3-6 5m7-4-2 8m3-8 3 8m-2-9 6 4m-5-5 7-1m-8-.3 5-6"/>
+    </g>}
+  </svg>
+}
+
+function useScrollReveal<T extends HTMLElement>() {
+  const artwork = useRef<T>(null)
+  const [inView, setInView] = useState(false)
+
+  useEffect(() => {
+    const node = artwork.current
+    if (!node || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      setInView(true)
+      observer.disconnect()
+    }, { threshold: 0.2 })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
+  return { ref: artwork, inView }
+}
+
+function ModelChoice() {
+  const { ref: artwork, inView } = useScrollReveal<HTMLDivElement>()
+  const [chartError, setChartError] = useState(false)
+
+  return <article className="mt-12 grid overflow-hidden rounded-[26px] border border-edge bg-[linear-gradient(140deg,#f7eee4,#eee3d7_60%,#e2d5ca)] lg:grid-cols-[0.9fr_1.1fr]">
+    <div className="flex flex-col items-start justify-center p-6 sm:p-10 lg:p-12">
+      <p className={`${letters} text-mocha`}>The model choice</p>
+      <h3 className="mt-4 text-[clamp(2rem,4.05vw,3.9rem)] leading-[1.04] font-bold tracking-[-0.065em]">Which AI model <em className="font-serif font-normal tracking-[-0.05em] text-mocha">should I choose?</em></h3>
+      <p className="mt-4 max-w-sm leading-relaxed text-muted">Start with the work you need done, not the logo. Compare cost on the same workload and test each candidate against your quality bar.</p>
+      <a href="#dashboard" className={`${primary} mt-6`}>Compare with the free calculator <Arrow diagonal/></a>
     </div>
-  );
+
+    <div ref={artwork} className="group relative isolate min-h-[320px] overflow-hidden border-t border-edge bg-[radial-gradient(ellipse_at_50%_52%,#fbf4e8_0%,#ebdfd4_45%,#e3dce9_77%,#d4ddcd_100%)] sm:min-h-[390px] lg:border-t-0 lg:border-l">
+      <svg aria-hidden="true" viewBox="0 0 600 390" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
+        <defs><pattern id="choice-dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#76513d" opacity=".24"/></pattern></defs>
+        <path d="M0 0h600v390H0z" fill="url(#choice-dots)"/>
+        <g fill="none" stroke="#a28b82">
+          <ellipse cx="300" cy="196" rx="167" ry="96" transform="rotate(-13 300 196)" opacity=".44"/>
+          <ellipse cx="300" cy="196" rx="196" ry="117" transform="rotate(15 300 196)" strokeDasharray="3 7" opacity=".63"/>
+          <path d="M64 41h24m-12-12v24m441 280h24m-12-12v24" opacity=".65"/>
+        </g>
+      </svg>
+
+      <div aria-hidden="true" className="absolute inset-0 grid place-items-center">
+        <div className={inView ? 'motion-safe:animate-[choice-bob_3.8s_ease-in-out_both]' : ''}>
+          <svg viewBox="0 0 250 250" className="w-[168px] drop-shadow-[0_14px_20px_#48312647] transition-transform duration-300 motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:scale-105 sm:w-[234px]" fill="none">
+            <defs>
+              <linearGradient id="bot-shell" x1="59" y1="53" x2="212" y2="212" gradientUnits="userSpaceOnUse"><stop stopColor="#fff8ef"/><stop offset=".38" stopColor="#eddbca"/><stop offset=".8" stopColor="#bd9d8d"/><stop offset="1" stopColor="#9b7769"/></linearGradient>
+              <linearGradient id="bot-glass" x1="71" y1="91" x2="196" y2="180" gradientUnits="userSpaceOnUse"><stop stopColor="#5d4e64"/><stop offset=".6" stopColor="#382e3b"/><stop offset="1" stopColor="#241f23"/></linearGradient>
+              <linearGradient id="bot-metal" x1="100" y1="160" x2="195" y2="230" gradientUnits="userSpaceOnUse"><stop stopColor="#c9b8d1"/><stop offset="1" stopColor="#8a7489"/></linearGradient>
+            </defs>
+            <ellipse cx="126" cy="220" rx="81" ry="13" fill="#76513d" opacity=".14"/>
+            <path d="M88 189c4-21 17-30 37-30s34 9 39 30l3 11c2 10-7 17-16 17H99c-10 0-18-7-16-17l5-11Z" fill="url(#bot-metal)" stroke="#a48b9e"/>
+            <path d="M125 59V37" stroke="#8b6c60" strokeWidth="7" strokeLinecap="round"/>
+            <circle cx="125" cy="33" r="11" fill="#d5e2bf" stroke="#9eac8d" strokeWidth="2"/><circle cx="122" cy="30" r="3" fill="#f4f7df"/>
+            <rect x="34" y="99" width="37" height="58" rx="18.5" fill="url(#bot-metal)" stroke="#a48b9e"/>
+            <rect x="179" y="99" width="37" height="58" rx="18.5" fill="url(#bot-metal)" stroke="#a48b9e"/>
+            <rect x="48" y="61" width="154" height="127" rx="46" fill="url(#bot-shell)" stroke="#aa8979" strokeWidth="1.4"/>
+            <path d="M66 94c6-15 21-22 44-22h34" stroke="#fff8ef" strokeWidth="3" strokeLinecap="round"/>
+            <rect x="65" y="83" width="120" height="83" rx="32" fill="url(#bot-glass)" stroke="#8f717d" strokeWidth="1.5"/>
+            <path d="M79 104c4-7 12-11 24-12h35" stroke="#d0bdc9" strokeOpacity=".38" strokeWidth="2" strokeLinecap="round"/>
+            <rect x="95" y="107" width="10" height="23" rx="5" fill="#e4eecb"/>
+            <rect x="144" y="107" width="10" height="23" rx="5" fill="#e4eecb"/>
+            <path d="M117 139c4 5 12 5 16 0" stroke="#e4eecb" strokeWidth="3" strokeLinecap="round"/>
+            <path d="M107 201h36" stroke="#eee0ec" strokeWidth="2" strokeDasharray="3 5" strokeLinecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <ul aria-label="Examples of AI assistants">
+        {modelBadges.map(model => <li key={model.name} className={`absolute ${model.placement} ${inView ? `motion-safe:animate-[choice-pop_650ms_ease-out_both] ${model.delay}` : ''}`}>
+          <div className="flex items-center gap-2 rounded-xl border border-white/90 bg-paper px-2.5 py-2 text-sm font-bold text-ink shadow-[0_8px_22px_#513c2c27] transition duration-250 motion-safe:hover:-translate-y-1.5 motion-safe:hover:scale-105 sm:px-3">
+            <span className={`${model.tint} grid size-7 shrink-0 place-items-center rounded-md sm:size-8`}><ModelMark name={model.name}/></span>{model.name}
+          </div>
+        </li>)}
+      </ul>
+      <div aria-hidden="true" className={`absolute bottom-[10%] left-[8%] w-[62px] rounded-xl border border-white/85 bg-[radial-gradient(ellipse_at_top_left,#f8dec2,#d8a987)] p-1 shadow-[0_8px_22px_#513c2c27] sm:left-[12%] sm:w-[88px] ${inView ? 'motion-safe:animate-[choice-pop_650ms_ease-out_320ms_both]' : ''}`}>
+        {chartError ? <svg viewBox="0 0 64 48" className="aspect-[5/4] w-full rounded-lg text-mocha" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 38h44M17 34V24m11 10V19m11 15V12m11 22V7"/></svg> : <img src={`/images/spend-growth.jpg`} loading="lazy" alt="" width={260} height={208} onError={() => setChartError(true)} className="aspect-[5/4] w-full rounded-lg object-cover saturate-75"/>}
+      </div>
+      <span aria-hidden="true" className="absolute top-[8%] left-1/2 -translate-x-1/2 font-serif text-4xl text-mocha italic sm:text-5xl">?</span>
+    </div>
+  </article>
+}
+
+const gallery = [
+  { file: 'workload-desk.jpg', caption: 'Workload planning', alt: 'Laptop showing a dashboard on a sunlit wooden desk', width: 300, height: 168, tint: 'from-[#f1ddc3]' },
+  { file: 'cost-landscape.jpg', caption: 'Cost analysis', alt: 'Sculptural peaks and glowing bars visualizing data', width: 436, height: 350, tint: 'from-[#ded4e4]' },
+  { file: 'planning-studio.jpg', caption: 'Team planning', alt: 'Wood-paneled workspace with a desk and whiteboard', width: 517, height: 415, tint: 'from-[#ead0bc]' },
+  { file: 'performance-panels.jpg', caption: 'Performance tracking', alt: 'Translucent chart panels over an office interior', width: 350, height: 281, tint: 'from-[#dce4d1]' },
+] as const
+
+function GalleryCard({ image }: { image: typeof gallery[number] }) {
+  const { ref, inView } = useScrollReveal<HTMLElement>()
+  const [failed, setFailed] = useState(false)
+  return <figure ref={ref} className={inView ? 'motion-safe:animate-[choice-pop_650ms_ease-out_both]' : ''}>
+    <div className={`group overflow-hidden rounded-[18px] border border-edge bg-gradient-to-br ${image.tint} to-paper transition duration-300 hover:shadow-lg motion-safe:hover:-translate-y-1`}>
+      <div className="relative aspect-[4/3] overflow-hidden">
+        {failed ? <p className="grid h-full place-items-center p-4 text-center text-sm text-muted">Image unavailable</p> : <>
+          <img src={`/images/${image.file}`} alt={image.alt} width={image.width} height={image.height} loading="lazy" onError={() => setFailed(true)} className="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"/>
+          <div aria-hidden="true" className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${image.tint} to-transparent opacity-30`}/>
+        </>}
+      </div>
+      <figcaption className="px-4 py-3 text-sm font-semibold">{image.caption}</figcaption>
+    </div>
+  </figure>
+}
+
+export default function App() {
+  const [imageError, setImageError] = useState(false)
+  return <div id="top" className="bg-paper text-ink">
+    <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-paper focus:p-3">Skip to content</a>
+    <header className={`${shell} relative z-10 flex min-h-[76px] items-center justify-between gap-3`}>
+      <Brand/>
+      <nav aria-label="Main navigation" className="hidden gap-6 lg:flex xl:gap-9">{nav.map(([label, href]) => <a key={href} href={href} className="inline-flex min-h-11 items-center text-sm font-semibold text-muted hover:text-ink">{label}</a>)}</nav>
+      <a href="#dashboard" className={`${secondary} hidden sm:inline-flex`}>Free calculator <Arrow diagonal/></a>
+      <details className="group relative lg:hidden">
+        <summary className="grid min-h-11 cursor-pointer list-none place-items-center rounded-full border border-edge px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">Menu</summary>
+        <nav aria-label="Mobile navigation" className="absolute right-0 top-[calc(100%+0.5rem)] w-52 rounded-2xl border border-edge bg-paper p-2 shadow-lg">{[...nav, ['Free calculator', '#dashboard'], ['Contact', '#contact']].map(([label, href]) => <a key={href} href={href} onClick={event => { const menu = event.currentTarget.closest('details'); if (menu) menu.open = false }} className="flex min-h-11 items-center rounded-xl px-3 text-sm hover:bg-taupe">{label}</a>)}</nav>
+      </details>
+    </header>
+    <main id="main" tabIndex={-1}>
+      <section aria-labelledby="hero-title" className={shell}>
+        <div className="relative isolate grid overflow-hidden rounded-[28px] border border-edge bg-[#eee2d5] lg:min-h-[590px] lg:grid-cols-2">
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,#fff8ef,transparent_72%)]"/>
+          <div className="relative z-[1] flex flex-col items-start justify-center px-6 pt-12 pb-9 sm:px-10 lg:px-[12%] lg:py-16">
+            <p className={`${letters} inline-flex items-center gap-2 rounded-full border border-edge bg-paper/80 px-3 py-1.5 text-mocha`}><span className="size-2 rounded-full bg-[#637254]"/> AI Spend Intelligence</p>
+            <h1 id="hero-title" className="mt-6 text-[clamp(2.65rem,4.75vw,5rem)] leading-[0.98] font-bold tracking-[-0.075em]">Cut AI costs.<br/><em className="font-serif font-normal tracking-[-0.055em] text-mocha">Keep quality in view.</em></h1>
+            <p className="mt-6 max-w-[27rem] text-base leading-relaxed text-muted sm:text-lg">Compare model costs on your own workload, set a quality floor, and estimate savings before switching.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a href="#dashboard" className={primary}>Analyse My Spend <Arrow diagonal/></a>
+              <a href="#how" className="inline-flex min-h-12 items-center gap-2 rounded-full px-3 text-sm font-semibold hover:bg-paper">See how it works <Arrow/></a>
+            </div>
+            <p className="mt-3 text-sm text-muted">Free calculator. No sign-up required.</p>
+          </div>
+          <div className="relative isolate min-h-[300px] overflow-hidden bg-[radial-gradient(ellipse_at_center,#e9c3a6,#946247)] sm:min-h-[390px] lg:min-h-full">
+            {imageError ? <svg aria-hidden="true" viewBox="0 0 540 430" className="absolute inset-0 h-full w-full"><g className="motion-safe:animate-[drift_12s_ease-in-out_infinite]">{Array.from({ length: 17 }, (_, i) => <ellipse key={i} cx={90 + i * 22} cy={245 - Math.sin(i / 4) * 70} rx="55" ry="130" transform={`rotate(${21 + i * 2} ${90 + i * 22} ${245 - Math.sin(i / 4) * 70})`} fill={i % 2 ? '#9c6349' : '#ae785c'} stroke="#efcfb8" strokeWidth="1.2"/>)}</g></svg> : <img src={`/images/token-sculpture.jpg`} alt="" onError={() => setImageError(true)} className="absolute inset-0 size-full scale-[1.04] object-cover object-[49%_50%] motion-safe:animate-[drift_15s_ease-in-out_infinite]"/>}
+            <svg aria-hidden="true" viewBox="0 0 600 520" preserveAspectRatio="none" className="absolute inset-0 size-full text-[#fff1df]"><path d="M30 66V32h34m472 0h34v34M30 454v34h34m472 0h34v-34" stroke="currentColor" fill="none" opacity=".72"/><path d="M30 323h540M390 32v456" stroke="currentColor" strokeDasharray="3 6" opacity=".52"/><circle cx="390" cy="323" r="7" fill="none" stroke="currentColor"/><circle cx="390" cy="323" r="3" fill="currentColor" className="motion-safe:animate-pulse"/></svg>
+            <span className={`${letters} absolute top-7 right-7 rounded-full bg-paper px-3 py-1 text-xs text-mocha`}>FIG. 01</span>
+            <SavingsPreview/>
+          </div>
+        </div>
+        <ul aria-label="Product capabilities" className="grid grid-cols-1 gap-x-6 divide-y divide-edge border-b border-edge sm:grid-cols-3 sm:divide-y-0">
+          {['Workload cost analysis', 'Quality-aware comparisons', 'Routing simulation'].map((text, i) => <li key={text} className="flex min-h-[68px] items-center justify-center gap-3 px-2 text-center text-sm font-semibold"><span aria-hidden="true" className={`size-2 rounded-full ${['bg-mocha', 'bg-[#657455]', 'bg-[#836e91]'][i]}`}/>{text}</li>)}
+        </ul>
+      </section>
+
+      <section id="why" className={`${shell} py-18 sm:py-25`}>
+        <Title label="01 / Why TokenPilot" upright="AI costs add up." italic="Know why."/>
+        <div className="mt-9 grid gap-6 md:grid-cols-3">
+          {[['The problem', 'A model’s sticker price only tells part of the story. As request volume and response length grow, the bill can change faster than you expect.'], ['The solution', 'Put input tokens, output tokens, and model rates in one comparison. Set a quality floor so the cheapest option isn’t automatically the winner.'], ['The business value', 'Give engineering and finance a shared estimate, with clear assumptions they can test before changing a production workload.']].map(([title, text]) => <article key={title} className="border-t border-edge pt-5"><h3 className="text-xl font-bold tracking-tight">{title}</h3><p className="mt-3 max-w-sm leading-relaxed text-muted">{text}</p></article>)}
+        </div>
+        <ModelChoice/>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="AI spend planning illustrations">
+          {gallery.map(image => <GalleryCard key={image.file} image={image}/>)}
+        </div>
+      </section>
+      <section id="solutions" className="border-y border-edge bg-[#f2ebe2] py-18 sm:py-25">
+        <div className={shell}><Title label="02 / Solutions & features" upright="Find savings." italic="Keep your standards."/>
+          <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{features.map(feature => <article className={`${feature.color} flex flex-col rounded-2xl p-6`} key={feature.label}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d={feature.icon}/></svg><h3 className="mt-8 text-xl font-bold tracking-tight">{feature.label}</h3><p className="mt-3 flex-1 leading-relaxed text-muted">{feature.text}</p><a href={feature.target} className="mt-4 inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold hover:underline">Try {feature.label.toLowerCase()} <Arrow diagonal/></a></article>)}</div>
+        </div>
+      </section>
+      <section id="dashboard" tabIndex={-1} className={`${shell} py-18 sm:py-25`}>
+        <Title label="03 / Free AI cost calculator" upright="Analyse" italic="your spend."/>
+        <p className="mt-4 max-w-xl leading-relaxed text-muted">Start with an example or enter your own workload and rates. See how monthly costs change as you adjust model tier, quality, and routing.</p>
+        <Dashboard/>
+      </section>
+      <section id="how" className="border-y border-edge bg-sage py-18 sm:py-25">
+        <div className={shell}><Title label="04 / How it works" upright="From workload" italic="to shortlist."/>
+          <ol className="mt-10 grid gap-8 md:grid-cols-3">{steps.map(([title, text], i) => <li key={title} className="border-t border-[#a3ac96] pt-5"><span className="font-serif text-4xl text-mocha italic">0{i + 1}</span><h3 className="mt-4 text-xl font-bold">{title}</h3><p className="mt-3 max-w-sm leading-relaxed text-muted">{text}</p></li>)}</ol>
+        </div>
+      </section>
+      <section id="resources" className={`${shell} grid gap-9 py-18 sm:py-25 lg:grid-cols-[0.8fr_1.2fr]`}>
+        <div><Title label="05 / Resources & help" upright="A little" italic="guidance."/><p className="mt-4 max-w-sm leading-relaxed text-muted">Learn how the estimates work before using them to make a decision.</p><a href="#documentation" className={`${secondary} mt-5`}>Read the simulator guide <Arrow/></a></div>
+        <div>{help.map(([question, answer]) => <details key={question} className="group border-t border-edge"><summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">{question}<span aria-hidden="true" className="text-xl transition-transform group-open:rotate-45">+</span></summary><p className="pb-5 leading-relaxed text-muted">{answer}</p></details>)}
+          <article id="documentation" className="mt-4 rounded-2xl bg-lavender p-5"><h3 className="font-bold">Simulator guide</h3><p className="mt-2 text-sm leading-relaxed text-muted">Monthly model cost = requests × (input tokens × input rate + output tokens × output rate) ÷ 1,000,000. The routing estimate blends your current and candidate costs using the share of traffic you choose.</p></article>
+        </div>
+      </section>
+      <section id="contact" className="border-t border-edge bg-taupe py-16">
+        <div className={`${shell} grid gap-6 md:grid-cols-2 md:items-end`}><Title label="06 / Contact" upright="Let’s talk" italic="AI spend."/><div><p className="mb-3 text-muted">For business enquiries or help with an estimate, open a draft in your email app. Demo addresses must be replaced before launch.</p><div className="flex flex-wrap gap-3"><a href="mailto:hello@tokenpilot.example" className={primary}>Business email <Arrow diagonal/></a><a href="mailto:support@tokenpilot.example" className={secondary}>Contact support <Arrow diagonal/></a></div></div></div>
+      </section>
+    </main>
+    <footer className={`${shell} py-8`}>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2"><Brand/><p className="text-sm text-muted">© {2026} TokenPilot</p><nav aria-label="Footer navigation" className="flex flex-wrap gap-x-4 text-sm font-semibold">{[['Privacy', '#privacy'], ['Terms', '#terms']].map(([label, href]) => <a key={href} href={href} onClick={() => { const detail = document.querySelector<HTMLDetailsElement>(href); if (detail) detail.open = true }} className="inline-flex min-h-11 items-center hover:underline">{label}</a>)}<a href="https://www.linkedin.com/sharing/share-offsite/" onClick={event => { event.currentTarget.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(location.href.split('#')[0])}` }} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 hover:underline">Share on LinkedIn <Arrow diagonal/></a></nav></div>
+      <div className="mt-4 grid gap-x-6 border-t border-edge md:grid-cols-2">
+        <details id="privacy"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Demo privacy notice</summary><p className="pb-3 text-sm text-muted">The simulator runs in your browser and doesn’t send or persist your workload inputs.</p></details>
+        <details id="terms"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Demo terms of use</summary><p className="pb-3 text-sm text-muted">Estimates are illustrative, not quotes or guarantees. Verify all rates and evaluate model quality before using them in production.</p></details>
+      </div>
+    </footer>
+  </div>
 }

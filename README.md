@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TokenPilot — LLM Cost Intelligence
 
-## Getting Started
+TokenPilot helps engineering teams estimate LLM API spend and compare deterministic optimization scenarios such as model choice, prompt caching, batch processing, routing, and committed capacity. It is built for founders and engineers who want a quick, editable view of their LLM workload economics without creating an account.
 
-First, run the development server:
+## Demo and screenshots
+
+- Live deployment: **Add your deployed URL after deployment.**
+- Demo video: **Add your own recording URL.**
+- Screenshots: add at least three genuine screenshots to `docs/screenshots/` (landing page, dashboard/results, shared report) and link them here. Do not submit placeholders as screenshots.
+
+## Features
+
+- Editable workload assumptions and browser persistence.
+- Deterministic cost calculations and model comparisons.
+- Savings breakdown for optimization levers.
+- Supabase-backed lead capture and public report storage.
+- Public report URL with Open Graph/Twitter large-image preview.
+- Optional plain-English intake using OpenAI structured output; manual entry remains available.
+- Optional report email delivery through Resend.
+
+## Quick start
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set the environment variables below. Never commit `.env.local` or expose provider keys in browser code.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Required for | Description |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Leads and reports | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Leads and reports | Supabase publishable/anon key; RLS must remain enabled |
+| `OPENAI_API_KEY` | AI intake only | Server-side OpenAI key; manual entry works without it |
+| `RESEND_API_KEY` | Email only | Server-side Resend API key |
+| `RESEND_FROM_EMAIL` | Email only | Sender identity verified in Resend |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run the SQL in `supabase_email_intake_migration.sql` in Supabase SQL Editor after the existing schema and report-policy migrations. The SQL adds an atomic 3,000-call/day intake quota. The endpoint also applies a per-process IP limit of 8 requests/hour; for multi-instance production, replace this in-memory limiter with a shared Redis/Upstash limiter.
 
-## Learn More
+## Commands
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Import the repository into Vercel, add the environment variables above to the Production environment, run the Supabase SQL migrations, and deploy. Configure the Resend sender domain before testing email. Set the deployed URL in the project submission form only after checking the public URL from a logged-out browser.
 
-## Deploy on Vercel
+## Decisions and trade-offs
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. **Next.js App Router + TypeScript:** one typed codebase supports UI, server routes, report pages, and metadata; this is more cohesive than a separate API server for this project size.
+2. **Deterministic cost engine:** pricing arithmetic and recommendation logic stay in code rather than an LLM, so estimates are repeatable and testable.
+3. **Supabase with publishable key and RLS:** avoids exposing a service-role key; public report data is allow-listed and contact fields are excluded.
+4. **AI intake is optional:** structured extraction can reduce form friction, but the manual form remains usable if the key is absent or the model fails.
+5. **Resend is a server-side integration:** email credentials never reach the client; delivery depends on a verified sender and configured account.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Known limitations to resolve before claiming production readiness
+
+- Audit every model price against its official pricing page and record the date in `PRICING_SOURCES.md`. Database seed values/sample fallback rates are not independently verified by this repository.
+- The current dashboard UI is a single-workload calculator; the assignment asks for multiple workload lines. Extend the UI and aggregate calculation before claiming that requirement is complete.
+- The current process-local IP limiter is not shared across serverless instances. Replace it with a shared limiter for production.
+- Add your real screenshots, demo video, deployment URL, six-day build log, and truthful retrospective before submission.
+- Obtain and document three genuine customer conversations if required by the assignment; do not fabricate them.
