@@ -89,5 +89,41 @@ Configure the same required environment variables in the Vercel project settings
 
 Do not commit `.env.local`, API keys, service-role keys, or other secrets. Validate all user input on the server. Document and test rate limits, maximum input length, and the daily LLM spend cap before public launch.
 
-
 ## Project Screenshots
+
+### Screenshot 2026 12 19 190316
+![Screenshot 2026 12 19 190316](screenshots/Screenshot 2026-12-19 190316.png)
+
+### Screenshot 2026 12 19 190342
+![Screenshot 2026 12 19 190342](screenshots/Screenshot 2026-12-19 190342.png)
+
+### Screenshot 2026 12 19 190405
+![Screenshot 2026 12 19 190405](screenshots/Screenshot 2026-12-19 190405.png)
+
+### Screenshot 2026 12 19 190426
+![Screenshot 2026 12 19 190426](screenshots/Screenshot 2026-12-19 190426.png)
+
+### Screenshot 2026 12 19 190457
+![Screenshot 2026 12 19 190457](screenshots/Screenshot 2026-12-19 190457.png)
+
+### Screenshot 2026 12 19 190518
+![Screenshot 2026 12 19 190518](screenshots/Screenshot 2026-12-19 190518.png)
+
+### Screenshot 2026 12 19 190541
+![Screenshot 2026 12 19 190541](screenshots/Screenshot 2026-12-19 190541.png)
+
+### Screenshot 2026 12 19 190604
+![Screenshot 2026 12 19 190604](screenshots/Screenshot 2026-12-19 190604.png)
+
+### Screenshot 2026 12 19 190624
+![Screenshot 2026 12 19 190624](screenshots/Screenshot 2026-12-19 190624.png)
+
+### Screenshot 2026 12 19 190654
+![Screenshot 2026 12 19 190654](screenshots/Screenshot 2026-12-19 190654.png)
+
+### Screenshot 2026 12 19 190717
+![Screenshot 2026 12 19 190717](screenshots/Screenshot 2026-12-19 190717.png)
+
+### Screenshot 2026 12 19 190734
+![Screenshot 2026 12 19 190734](screenshots/Screenshot 2026-12-19 190734.png)
+
