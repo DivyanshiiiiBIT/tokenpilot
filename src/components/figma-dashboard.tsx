@@ -53,38 +53,10 @@ type DashboardModel = {
 };
 
 const models: DashboardModel[] = [
-  {
-    name: "Frontier",
-    input: 4,
-    output: 16,
-    quality: 98,
-    tier: "Frontier",
-    source: "Sample pricing",
-  },
-  {
-    name: "Balanced",
-    input: 1.5,
-    output: 6,
-    quality: 93,
-    tier: "Mid-tier",
-    source: "Sample pricing",
-  },
-  {
-    name: "Efficient",
-    input: 0.35,
-    output: 1.25,
-    quality: 86,
-    tier: "Budget",
-    source: "Sample pricing",
-  },
-  {
-    name: "Lightweight",
-    input: 0.12,
-    output: 0.45,
-    quality: 76,
-    tier: "Budget",
-    source: "Sample pricing",
-  },
+  { name: "Frontier", input: 4, output: 16, quality: 98, tier: "Frontier", source: "Sample pricing" },
+  { name: "Balanced", input: 1.5, output: 6, quality: 93, tier: "Mid-tier", source: "Sample pricing" },
+  { name: "Efficient", input: 0.35, output: 1.25, quality: 86, tier: "Budget", source: "Sample pricing" },
+  { name: "Lightweight", input: 0.12, output: 0.45, quality: 76, tier: "Budget", source: "Sample pricing" },
 ];
 
 const defaults = {
@@ -102,39 +74,22 @@ const defaults = {
 };
 
 const examples = [
-  {
-    name: "Customer support",
-    values: defaults,
-  },
+  { name: "Customer support", values: defaults },
   {
     name: "Document review",
     values: {
-      requests: 25000,
-      task: "summarisation",
-      input: 8500,
-      output: 1100,
-      current: 0,
-      quality: 90,
-      routing: 55,
-      cache: 40,
-      cacheWriteShare: 5,
-      batchShare: 25,
+      requests: 25000, task: "summarisation", input: 8500,
+      output: 1100, current: 0, quality: 90, routing: 55,
+      cache: 40, cacheWriteShare: 5, batchShare: 25,
       committedCapacity: false,
     },
   },
   {
     name: "Content tagging",
     values: {
-      requests: 400000,
-      task: "classification/extraction",
-      input: 700,
-      output: 80,
-      current: 1,
-      quality: 75,
-      routing: 85,
-      cache: 20,
-      cacheWriteShare: 3,
-      batchShare: 70,
+      requests: 400000, task: "classification/extraction", input: 700,
+      output: 80, current: 1, quality: 75, routing: 85,
+      cache: 20, cacheWriteShare: 3, batchShare: 70,
       committedCapacity: false,
     },
   },
@@ -259,13 +214,13 @@ function estimate(
   };
 
   const rows = pricing.map((model) => {
-    const estimate = calculateModelEstimate(model, workload);
+    const result = calculateModelEstimate(model, workload);
 
     return {
       ...model,
-      ...estimate,
+      ...result,
       capabilities: getPricingCapabilities(model),
-      cost: estimate.total,
+      cost: result.total,
     };
   });
 
@@ -302,6 +257,7 @@ function estimate(
   const commitmentSavings = workload.committedCapacity
     ? projectedBeforeCommitment * 0.2
     : 0;
+
   const projected = projectedBeforeCommitment - commitmentSavings;
   const savings = Math.max(0, baseline.cost - projected);
 
@@ -354,7 +310,6 @@ export function SavingsPreview() {
       <p className="font-mono text-sm font-medium tracking-wide text-mocha uppercase">
         Example · Customer support
       </p>
-
       <dl className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-3">
         {figures.map(({ label, value }, i) => (
           <div
@@ -370,7 +325,6 @@ export function SavingsPreview() {
           </div>
         ))}
       </dl>
-
       <p className="mt-3 text-sm text-muted">
         Monthly estimates in USD · Sample model rates
       </p>
@@ -392,7 +346,12 @@ export default function Dashboard() {
   >({});
 
   const [rateInputs, setRateInputs] = useState<Record<string, string>>({});
-  const [lead, setLead] = useState({ name: "", email: "", company: "", consent: false });
+  const [lead, setLead] = useState({
+    name: "",
+    email: "",
+    company: "",
+    consent: false,
+  });
   const [leadStatus, setLeadStatus] = useState("");
   const [shareStatus, setShareStatus] = useState("");
   const [shareUrl, setShareUrl] = useState("");
@@ -402,119 +361,238 @@ export default function Dashboard() {
   const [intakeStatus, setIntakeStatus] = useState("");
   const [parsingIntake, setParsingIntake] = useState(false);
 
+  // Restore saved workload after the first render.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+
+        if (saved) {
+          const parsed: unknown = JSON.parse(saved);
+
+          if (
+            parsed &&
+            typeof parsed === "object" &&
+            !Array.isArray(parsed)
+          ) {
+            setWorkload({
+              ...defaults,
+              ...parsed,
+            });
+
+            setScenario("custom");
+          } else {
+            window.localStorage.removeItem(STORAGE_KEY);
+          }
+        }
+      } catch {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch {
+          // Storage may be unavailable.
+        }
+      } finally {
+        setHydrated(true);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Persist workload only after saved data has been restored.
+  useEffect(() => {
+    if (!hydrated) return;
+
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workload));
+    } catch (error) {
+      console.error("Unable to save dashboard workload:", error);
+    }
+  }, [workload, hydrated]);
+
   async function saveLead(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSavingLead(true);
     setLeadStatus("");
+
     try {
       const response = await fetch("/api/leads", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(lead),
       });
+
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Could not save details.");
+
+      if (!response.ok) {
+        throw new Error(result.error || "Could not save details.");
+      }
+
       if (shareUrl) {
         const emailResponse = await fetch("/api/email-report", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: lead.email, name: lead.name, shareUrl }),
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: lead.email,
+            name: lead.name,
+            shareUrl,
+          }),
         });
+
         const emailResult = await emailResponse.json();
-        if (!emailResponse.ok) throw new Error(`Lead saved, but email was not sent: ${emailResult.error || "Email error"}`);
-        setLeadStatus("Details saved and report link emailed successfully.");
+
+        if (!emailResponse.ok) {
+          throw new Error(
+            `Lead saved, but email was not sent: ${
+              emailResult.error || "Email error"
+            }`
+          );
+        }
+
+        setLeadStatus(
+          "Details saved and report link emailed successfully."
+        );
       } else {
-        setLeadStatus("Details saved. Generate a report link first, then submit your email to receive it.");
+        setLeadStatus(
+          "Details saved. Generate a report link first, then submit your email to receive it."
+        );
       }
+
       setLead({ name: "", email: "", company: "", consent: false });
     } catch (error) {
-      setLeadStatus(error instanceof Error ? error.message : "Could not save details.");
-    } finally { setSavingLead(false); }
+      setLeadStatus(
+        error instanceof Error ? error.message : "Could not save details."
+      );
+    } finally {
+      setSavingLead(false);
+    }
   }
 
   async function createShareLink() {
     setSharingReport(true);
     setShareStatus("");
+
     try {
       const response = await fetch("/api/reports", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ report: {
-          generatedAt: new Date().toISOString(), currency: "USD",
-          currentMonthlyCost: baseline.cost, optimizedMonthlyCost: projected,
-          monthlySavings: savings, annualSavings: savings * 12,
-          workloads: [{ name: "Dashboard workload", task: workload.task, requests: workload.requests,
-            inputTokensPerRequest: workload.input, outputTokensPerRequest: workload.output,
-            qualityFloor: workload.quality, cacheShare: workload.cache,
-            cacheWriteShare: workload.cacheWriteShare, batchShare: workload.batchShare,
-            currentModel: baseline.name, recommendedModel: candidate?.name ?? baseline.name }],
-          recommendations: topRecommendations.map((item) => ({ name: item.name, monthlyCost: item.displayCost, tier: item.tier })),
-          savingsBreakdown: { modelRouting: Math.max(0, baseline.cost - (candidate ? baseline.cost * (1 - routing / 100) + candidate.cost * (routing / 100) : baseline.cost)),
-            committedCapacity: commitmentSavings, caching: cacheSavings, batch: batchSavings },
-        } }),
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          report: {
+            generatedAt: new Date().toISOString(),
+            currency: "USD",
+            currentMonthlyCost: baseline.cost,
+            optimizedMonthlyCost: projected,
+            monthlySavings: savings,
+            annualSavings: savings * 12,
+            workloads: [
+              {
+                name: "Dashboard workload",
+                task: workload.task,
+                requests: workload.requests,
+                inputTokensPerRequest: workload.input,
+                outputTokensPerRequest: workload.output,
+                qualityFloor: workload.quality,
+                cacheShare: workload.cache,
+                cacheWriteShare: workload.cacheWriteShare,
+                batchShare: workload.batchShare,
+                currentModel: baseline.name,
+                recommendedModel: candidate?.name ?? baseline.name,
+              },
+            ],
+            recommendations: topRecommendations.map((item) => ({
+              name: item.name,
+              monthlyCost: item.displayCost,
+              tier: item.tier,
+            })),
+            savingsBreakdown: {
+              modelRouting: Math.max(
+                0,
+                baseline.cost -
+                  (candidate
+                    ? baseline.cost * (1 - routing / 100) +
+                      candidate.cost * (routing / 100)
+                    : baseline.cost)
+              ),
+              committedCapacity: commitmentSavings,
+              caching: cacheSavings,
+              batch: batchSavings,
+            },
+          },
+        }),
       });
+
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Could not create report link.");
+
+      if (!response.ok) {
+        throw new Error(result.error || "Could not create report link.");
+      }
+
       setShareUrl(result.shareUrl);
       setShareStatus("Share link created successfully.");
     } catch (error) {
-      setShareStatus(error instanceof Error ? error.message : "Could not create report link.");
-    } finally { setSharingReport(false); }
+      setShareStatus(
+        error instanceof Error
+          ? error.message
+          : "Could not create report link."
+      );
+    } finally {
+      setSharingReport(false);
+    }
   }
-
 
   async function parseIntake() {
     setParsingIntake(true);
     setIntakeStatus("");
+
     try {
       const response = await fetch("/api/intake", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ description: intakeText }),
       });
+
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Could not parse workload.");
+
+      if (!response.ok) {
+        throw new Error(result.error || "Could not parse workload.");
+      }
+
       const item = result.data;
+
       setWorkload((current) => ({
         ...current,
         requests: item.requests,
         task: item.task || current.task,
         input: item.inputTokens,
         output: item.outputTokens,
-        quality: item.quality === "frontier" ? 95 : item.quality === "budget" ? 75 : 85,
+        quality:
+          item.quality === "frontier"
+            ? 95
+            : item.quality === "budget"
+              ? 75
+              : 85,
         cache: item.cacheShare,
         batchShare: item.batchShare,
       }));
+
       setEdited({});
       setScenario("custom");
-      setIntakeStatus(`Draft extracted. Review and edit the fields below before using the estimate. Inferred: ${item.inferred.join(", ") || "none"}.`);
+
+      setIntakeStatus(
+        `Draft extracted. Review and edit the fields below before using the estimate. Inferred: ${
+          item.inferred.join(", ") || "none"
+        }.`
+      );
     } catch (error) {
-      setIntakeStatus(error instanceof Error ? error.message : "AI intake unavailable. Use the manual fields below.");
-    } finally { setParsingIntake(false); }
-  }
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-
-      if (saved) {
-        const parsed = JSON.parse(saved);
-
-        setWorkload({
-          ...defaults,
-          ...parsed,
-        });
-
-        setScenario("custom");
-      }
-    } catch {
-      window.localStorage.removeItem(STORAGE_KEY);
+      setIntakeStatus(
+        error instanceof Error
+          ? error.message
+          : "AI intake unavailable. Use the manual fields below."
+      );
     } finally {
-      setHydrated(true);
+      setParsingIntake(false);
     }
-  }, []);
-
-  useEffect(() => {
-    if (hydrated) {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workload));
-    }
-  }, [workload, hydrated]);
+  }
 
   useEffect(() => {
     async function loadPricing() {
@@ -534,10 +612,10 @@ export default function Dashboard() {
           const qualityTier = item.model_catalog.quality_tier;
 
           const qualityByTask = Object.fromEntries(
-            Object.entries(item.model_catalog.quality_by_task ?? {})
-              .filter(([, value]) =>
+            Object.entries(item.model_catalog.quality_by_task ?? {}).filter(
+              ([, value]) =>
                 ["Frontier", "Mid-tier", "Budget"].includes(value)
-              )
+            )
           ) as Record<string, Tier>;
 
           return {
@@ -647,6 +725,7 @@ export default function Dashboard() {
     cacheWriteCost,
     cacheWriteCostComplete,
   } = estimate(workload, pricing);
+
   const topRecommendations = rows
     .filter(
       (row) =>
@@ -657,8 +736,11 @@ export default function Dashboard() {
     .slice(0, 3)
     .map((model) => ({
       ...model,
-      displayCost: workload.committedCapacity ? model.cost * 0.8 : model.cost,
+      displayCost: workload.committedCapacity
+        ? model.cost * 0.8
+        : model.cost,
     }));
+
   const selectedModel = pricing[workload.current] ?? pricing[0];
   const selectedCapabilities = getPricingCapabilities(selectedModel);
 
@@ -666,7 +748,6 @@ export default function Dashboard() {
     <div className="mt-8 overflow-hidden rounded-[24px] border border-edge bg-[#fffaf4]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-edge bg-taupe px-5 py-4 sm:px-7">
         <p className="font-semibold">Spend workspace</p>
-
         <span className="rounded-full bg-paper px-3 py-1 font-mono text-xs font-medium uppercase tracking-wider text-mocha">
           {loading
             ? "Loading pricing"
@@ -691,12 +772,40 @@ export default function Dashboard() {
       <div className="grid lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
         <div className="space-y-4 border-b border-edge p-5 sm:p-7 lg:border-r lg:border-b-0">
           <h3 className="text-lg font-bold">Workload inputs</h3>
+
           <div className="rounded-xl border border-edge bg-paper p-3">
-            <label className="block text-sm font-semibold" htmlFor="plain-workload">Describe your workload in plain English</label>
-            <textarea id="plain-workload" maxLength={2000} rows={4} value={intakeText} onChange={(event) => setIntakeText(event.target.value)} placeholder="We run a support bot for around 40k chats per month, with a 2k-token system prompt and short answers. About half the requests can wait until later." className={`${control} resize-y`} />
-            <button type="button" onClick={parseIntake} disabled={parsingIntake || intakeText.trim().length < 20} className="mt-2 min-h-10 rounded-lg bg-mocha px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{parsingIntake ? "Parsing…" : "Parse with AI"}</button>
-            {intakeStatus && <p role="status" className="mt-2 text-xs text-muted">{intakeStatus}</p>}
-            <p className="mt-1 text-xs text-muted">AI output is a draft only. Check and edit every inferred value below. Manual entry always works.</p>
+            <label
+              className="block text-sm font-semibold"
+              htmlFor="plain-workload"
+            >
+              Describe your workload in plain English
+            </label>
+            <textarea
+              id="plain-workload"
+              maxLength={2000}
+              rows={4}
+              value={intakeText}
+              onChange={(event) => setIntakeText(event.target.value)}
+              placeholder="We run a support bot for around 40k chats per month, with a 2k-token system prompt and short answers. About half the requests can wait until later."
+              className={`${control} resize-y`}
+            />
+            <button
+              type="button"
+              onClick={parseIntake}
+              disabled={parsingIntake || intakeText.trim().length < 20}
+              className="mt-2 min-h-10 rounded-lg bg-mocha px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {parsingIntake ? "Parsing…" : "Parse with AI"}
+            </button>
+            {intakeStatus && (
+              <p role="status" className="mt-2 text-xs text-muted">
+                {intakeStatus}
+              </p>
+            )}
+            <p className="mt-1 text-xs text-muted">
+              AI output is a draft only. Check and edit every inferred value
+              below. Manual entry always works.
+            </p>
           </div>
 
           <label className="block text-sm font-semibold">
@@ -725,9 +834,21 @@ export default function Dashboard() {
 
           <label className="block text-sm font-semibold">
             Task type
-            <select className={control} value={workload.task} onChange={(event) => { setScenario("custom"); setWorkload((previous) => ({ ...previous, task: event.target.value })); }}>
+            <select
+              className={control}
+              value={workload.task}
+              onChange={(event) => {
+                setScenario("custom");
+                setWorkload((previous) => ({
+                  ...previous,
+                  task: event.target.value,
+                }));
+              }}
+            >
               <option value="chat">Chat</option>
-              <option value="classification/extraction">Classification / extraction</option>
+              <option value="classification/extraction">
+                Classification / extraction
+              </option>
               <option value="summarisation">Summarisation</option>
               <option value="code generation">Code generation</option>
               <option value="RAG/Q&A">RAG / Q&amp;A</option>
@@ -751,7 +872,6 @@ export default function Dashboard() {
                     max,
                     Math.max(0, Math.trunc(Number(raw) || 0))
                   );
-
                   setValue(key, sanitized, raw === "" ? "" : undefined);
                 }}
               />
@@ -797,9 +917,7 @@ export default function Dashboard() {
 
           <label className="block text-sm font-semibold">
             Repeated prefix / cache read share
-            <span className="float-right text-mocha">
-              {workload.cache}%
-            </span>
+            <span className="float-right text-mocha">{workload.cache}%</span>
             <input
               className="mt-1 block h-11 w-full accent-mocha"
               type="range"
@@ -865,7 +983,9 @@ export default function Dashboard() {
             <input
               type="checkbox"
               checked={workload.committedCapacity}
-              onChange={(event) => setCommittedCapacity(event.target.checked)}
+              onChange={(event) =>
+                setCommittedCapacity(event.target.checked)
+              }
               className="mt-0.5 h-4 w-4 shrink-0 accent-mocha"
             />
             <span>
@@ -955,78 +1075,89 @@ export default function Dashboard() {
             Cache, batch, and committed-capacity savings are already included
             in projected cost. Breakdown figures are not additional savings.
           </p>
+
           <div className="mt-6">
-  <h3 className="text-lg font-bold">Top model recommendations</h3>
-  <p className="mt-1 text-sm text-muted">
-    Ranked by estimated monthly cost among models meeting your quality floor.
-  </p>
-
-  {topRecommendations.length > 0 ? (
-    <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {topRecommendations.map((model, index) => {
-        const modelSavings = Math.max(0, baseline.cost - model.cost);
-
-        return (
-          <div
-            key={model.name}
-            className="rounded-xl border border-edge bg-paper p-4"
-          >
-            <p className="text-xs font-semibold uppercase tracking-wide text-mocha">
-              {index === 0 ? "Lowest estimated cost" : `Option ${index + 1}`}
+            <h3 className="text-lg font-bold">Top model recommendations</h3>
+            <p className="mt-1 text-sm text-muted">
+              Ranked by estimated monthly cost among models meeting your
+              quality floor.
             </p>
 
-            <h4 className="mt-2 font-bold">{model.name}</h4>
+            {topRecommendations.length > 0 ? (
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {topRecommendations.map((model, index) => {
+                  const modelSavings = Math.max(
+                    0,
+                    baseline.cost - model.cost
+                  );
 
-            <p className="mt-3 text-xl font-bold">
-              {dollars.format(model.cost)}
-            </p>
-            <p className="text-xs text-muted">
-              Estimated monthly cost
-              {workload.committedCapacity && " · includes 20% commitment assumption"}
-            </p>
+                  return (
+                    <div
+                      key={model.name}
+                      className="rounded-xl border border-edge bg-paper p-4"
+                    >
+                      <p className="text-xs font-semibold uppercase tracking-wide text-mocha">
+                        {index === 0
+                          ? "Lowest estimated cost"
+                          : `Option ${index + 1}`}
+                      </p>
 
-            <p className="mt-3 text-sm">
-              <span className="font-semibold">
-                {dollars.format(modelSavings)}
-              </span>{" "}
-              lower than current model
-            </p>
+                      <h4 className="mt-2 font-bold">{model.name}</h4>
 
-            <div className="mt-3 flex flex-wrap gap-2 text-xs">
-              <span className="rounded-full bg-taupe px-2 py-1">
-                {model.tier}
-              </span>
-              {model.capabilities.cacheRead && (
-                <span className="rounded-full bg-sage px-2 py-1">
-                  Cache read
-                </span>
-              )}
-              {model.capabilities.cacheWrite && (
-                <span className="rounded-full bg-sage px-2 py-1">
-                  Cache write
-                </span>
-              )}
-              {model.capabilities.batch && (
-                <span className="rounded-full bg-lavender px-2 py-1">
-                  Batch
-                </span>
-              )}
-            </div>
+                      <p className="mt-3 text-xl font-bold">
+                        {dollars.format(model.cost)}
+                      </p>
+                      <p className="text-xs text-muted">
+                        Estimated monthly cost
+                        {workload.committedCapacity &&
+                          " · includes 20% commitment assumption"}
+                      </p>
 
-            <p className="mt-3 text-xs text-muted">
-              Pricing: {model.source.startsWith("http") ? "Source linked" : model.source}
-            </p>
+                      <p className="mt-3 text-sm">
+                        <span className="font-semibold">
+                          {dollars.format(modelSavings)}
+                        </span>{" "}
+                        lower than current model
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                        <span className="rounded-full bg-taupe px-2 py-1">
+                          {model.tier}
+                        </span>
+                        {model.capabilities.cacheRead && (
+                          <span className="rounded-full bg-sage px-2 py-1">
+                            Cache read
+                          </span>
+                        )}
+                        {model.capabilities.cacheWrite && (
+                          <span className="rounded-full bg-sage px-2 py-1">
+                            Cache write
+                          </span>
+                        )}
+                        {model.capabilities.batch && (
+                          <span className="rounded-full bg-lavender px-2 py-1">
+                            Batch
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="mt-3 text-xs text-muted">
+                        Pricing:{" "}
+                        {model.source.startsWith("http")
+                          ? "Source linked"
+                          : model.source}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="mt-3 rounded-xl border border-edge bg-paper p-4 text-sm text-muted">
+                No priced models currently meet this quality requirement.
+                Try adjusting your quality floor or workload.
+              </p>
+            )}
           </div>
-        );
-      })}
-    </div>
-  ) : (
-    <p className="mt-3 rounded-xl border border-edge bg-paper p-4 text-sm text-muted">
-      No priced models currently meet this quality requirement.
-      Try adjusting your quality floor or workload.
-    </p>
-  )}
-</div>
 
           <div id="comparison" className="mt-6 scroll-mt-6">
             <h3 className="text-lg font-bold">Model comparison</h3>
@@ -1037,18 +1168,12 @@ export default function Dashboard() {
             <table className="mt-3 w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-edge">
-                  <th scope="col" className="py-2 pr-2">
-                    Model
-                  </th>
+                  <th scope="col" className="py-2 pr-2">Model</th>
                   <th scope="col" className="hidden px-2 py-2 sm:table-cell">
                     Input / output
                   </th>
-                  <th scope="col" className="px-2 py-2">
-                    Quality
-                  </th>
-                  <th scope="col" className="py-2 pl-2 text-right">
-                    Monthly
-                  </th>
+                  <th scope="col" className="px-2 py-2">Quality</th>
+                  <th scope="col" className="py-2 pl-2 text-right">Monthly</th>
                 </tr>
               </thead>
 
@@ -1118,8 +1243,10 @@ export default function Dashboard() {
                 ))}
               </tbody>
             </table>
+
             <p className="mt-2 text-xs text-muted">
-              *Model comparison prices are before the optional committed-capacity discount.
+              *Model comparison prices are before the optional
+              committed-capacity discount.
             </p>
 
             <details className="mt-3 rounded-xl border border-edge px-4">
@@ -1226,25 +1353,118 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <section className="border-t border-edge bg-paper p-5 sm:p-7" aria-labelledby="share-report-title">
+      <section
+        className="border-t border-edge bg-paper p-5 sm:p-7"
+        aria-labelledby="share-report-title"
+      >
         <div className="grid gap-8 lg:grid-cols-2">
           <div>
-            <h3 id="share-report-title" className="text-lg font-bold">Share your optimization report</h3>
-            <p className="mt-2 text-sm text-muted">Create a public link containing cost estimates and recommendations only. Contact details are never included.</p>
-            <button type="button" onClick={createShareLink} disabled={sharingReport} className="mt-4 min-h-11 rounded-lg bg-mocha px-5 py-2 text-sm font-semibold text-white disabled:opacity-60">
+            <h3 id="share-report-title" className="text-lg font-bold">
+              Share your optimization report
+            </h3>
+            <p className="mt-2 text-sm text-muted">
+              Create a public link containing cost estimates and
+              recommendations only. Contact details are never included.
+            </p>
+
+            <button
+              type="button"
+              onClick={createShareLink}
+              disabled={sharingReport}
+              className="mt-4 min-h-11 rounded-lg bg-mocha px-5 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            >
               {sharingReport ? "Creating link…" : "Generate shareable report"}
             </button>
-            {shareStatus && <p role="status" className="mt-3 text-sm">{shareStatus}</p>}
-            {shareUrl && <div className="mt-3 flex flex-wrap items-center gap-2"><a className="break-all text-sm font-semibold text-mocha underline" href={shareUrl} target="_blank" rel="noreferrer">{shareUrl}</a><button type="button" onClick={() => navigator.clipboard.writeText(shareUrl)} className="rounded-lg border border-edge px-3 py-2 text-sm">Copy link</button></div>}
+
+            {shareStatus && (
+              <p role="status" className="mt-3 text-sm">{shareStatus}</p>
+            )}
+
+            {shareUrl && (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <a
+                  className="break-all text-sm font-semibold text-mocha underline"
+                  href={shareUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {shareUrl}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => navigator.clipboard.writeText(shareUrl)}
+                  className="rounded-lg border border-edge px-3 py-2 text-sm"
+                >
+                  Copy link
+                </button>
+              </div>
+            )}
           </div>
+
           <form onSubmit={saveLead} className="space-y-3">
-            <div><h3 className="text-lg font-bold">Get updates from TokenPilot</h3><p className="mt-1 text-sm text-muted">Create a report link first, then enter your email to receive that link. Company is optional.</p></div>
-            <input required minLength={2} maxLength={100} autoComplete="name" placeholder="Full name" value={lead.name} onChange={(e) => setLead({ ...lead, name: e.target.value })} className={control} />
-            <input required type="email" maxLength={254} autoComplete="email" placeholder="Work email" value={lead.email} onChange={(e) => setLead({ ...lead, email: e.target.value })} className={control} />
-            <input maxLength={120} autoComplete="organization" placeholder="Company (optional)" value={lead.company} onChange={(e) => setLead({ ...lead, company: e.target.value })} className={control} />
-            <label className="flex items-start gap-2 text-sm text-muted"><input required type="checkbox" checked={lead.consent} onChange={(e) => setLead({ ...lead, consent: e.target.checked })} className="mt-1" />I agree to be contacted about TokenPilot updates.</label>
-            <button type="submit" disabled={savingLead} className="min-h-11 rounded-lg border border-edge px-5 py-2 text-sm font-semibold disabled:opacity-60">{savingLead ? "Saving…" : "Submit details"}</button>
-            {leadStatus && <p role="status" className="text-sm">{leadStatus}</p>}
+            <div>
+              <h3 className="text-lg font-bold">Get updates from TokenPilot</h3>
+              <p className="mt-1 text-sm text-muted">
+                Create a report link first, then enter your email to receive
+                that link. Company is optional.
+              </p>
+            </div>
+
+            <input
+              required
+              minLength={2}
+              maxLength={100}
+              autoComplete="name"
+              placeholder="Full name"
+              value={lead.name}
+              onChange={(e) => setLead({ ...lead, name: e.target.value })}
+              className={control}
+            />
+
+            <input
+              required
+              type="email"
+              maxLength={254}
+              autoComplete="email"
+              placeholder="Work email"
+              value={lead.email}
+              onChange={(e) => setLead({ ...lead, email: e.target.value })}
+              className={control}
+            />
+
+            <input
+              maxLength={120}
+              autoComplete="organization"
+              placeholder="Company (optional)"
+              value={lead.company}
+              onChange={(e) => setLead({ ...lead, company: e.target.value })}
+              className={control}
+            />
+
+            <label className="flex items-start gap-2 text-sm text-muted">
+              <input
+                required
+                type="checkbox"
+                checked={lead.consent}
+                onChange={(e) =>
+                  setLead({ ...lead, consent: e.target.checked })
+                }
+                className="mt-1"
+              />
+              I agree to be contacted about TokenPilot updates.
+            </label>
+
+            <button
+              type="submit"
+              disabled={savingLead}
+              className="min-h-11 rounded-lg border border-edge px-5 py-2 text-sm font-semibold disabled:opacity-60"
+            >
+              {savingLead ? "Saving…" : "Submit details"}
+            </button>
+
+            {leadStatus && (
+              <p role="status" className="text-sm">{leadStatus}</p>
+            )}
           </form>
         </div>
       </section>
