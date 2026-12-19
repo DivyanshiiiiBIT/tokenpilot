@@ -1,16 +1,247 @@
-# Unit economics (illustrative assumptions, not actual Meterline data)
+# UNIT_ECONOMICS.md
 
-## Value of a converted customer
-Assume a small-to-mid-market customer signs a $36,000 annual committed-capacity contract. At an assumed 30% gross margin, annual gross profit is $10,800. These are planning assumptions only; Meterline is fictional in the assignment and no actual contract or margin data is available.
+## 1. Overview
 
-## Acquisition cost by channel
-The GTM plan uses organic channels. For planning, assign an internal time cost of $50/hour and assume: community education takes 8 hours ($400), technical content takes 12 hours ($600), and a live teardown takes 5 hours ($250). If these activities yield 30, 40, and 20 qualified visits respectively, the implied channel costs per qualified visit are approximately $13.33, $15, and $12.50. These are illustrative labor-cost allocations, not observed CAC.
+TokenPilot aims to help businesses understand, calculate, and optimise their expenditure on Large Language Model (LLM) APIs.
 
-## Funnel required for payback
-Assume 100 reports lead to 10 booked calls (10%) and 2 paying customers (20% of calls, 2% report-to-customer). At $10,800 annual gross profit per customer, two customers contribute $21,600 annual gross profit. If acquisition labor and tooling for the cohort costs $2,000, gross-profit payback is plausible within the first year under these assumptions. Actual sales cycle, churn, onboarding cost, and contract margin must be measured.
+As businesses increasingly integrate AI into their products, controlling API expenditure becomes an important part of managing operational costs. TokenPilot addresses this need by providing workload-based cost estimation, model comparisons, and optimisation recommendations.
 
-## Path to $1M ARR in 18 months
-At $36,000 average annual contract value, $1M ARR requires about 28 active customers ($1,008,000 ARR). At a 2% report-to-customer conversion rate, 1,400 qualified reports are required before accounting for churn. If the funnel underperforms, the team must improve report-to-call conversion, focus on larger workloads, and build a repeatable sales-assisted path. This math is a scenario, not a forecast.
+The business model is based on converting users who initially explore the platform into paying customers who need more detailed and frequent cost analysis.
 
-## What must be validated
-Validate willingness to share usage data, accuracy of estimated savings, call-booking intent, contract size, sales-cycle length, and gross margin through real conversations and pilot deals. Do not count a lead or a generated report as revenue.
+The financial projections in this document are planning assumptions. They are not actual revenue, customer, or conversion results.
+
+## 2. Target Customer and Revenue Opportunity
+
+The primary paying customer is expected to be an early-stage or growing technology company that regularly uses third-party LLM APIs.
+
+Potential customers include:
+
+- AI-powered SaaS startups.
+- Software companies integrating LLMs into their products.
+- AI development agencies.
+- Engineering teams managing multiple AI workloads.
+- Businesses experiencing increasing API expenditure.
+
+These customers may benefit from TokenPilot because even a relatively small percentage reduction in recurring API expenditure can create meaningful financial value.
+
+For example, a company spending $5,000 per month on LLM APIs would spend $60,000 annually. A hypothetical 15% reduction would represent $9,000 in annual savings.
+
+This is an illustrative calculation, not a guaranteed saving.
+
+## 3. Proposed Revenue Model
+
+TokenPilot can follow a freemium SaaS model.
+
+The free experience can help users understand the platform and generate initial interest, while paid plans can provide more advanced analysis and business-oriented capabilities.
+
+### Proposed Pricing Structure
+
+| Plan | Proposed monthly price | Target user |
+|---|---:|---|
+| Free | $0 | Individual developers and first-time users |
+| Pro | $29 | Independent developers and small teams |
+| Business | $99 | Growing startups and engineering teams |
+| Enterprise | Custom | Larger organisations |
+
+These are proposed pricing assumptions, not existing live subscription prices.
+
+### Free Plan
+
+- Basic workload analysis.
+- Limited cost estimates.
+- Basic model comparisons.
+- Access to the introductory calculator when available.
+
+### Pro Plan
+
+- More workload analyses.
+- Detailed cost breakdowns.
+- Advanced model comparisons.
+- Expanded optimisation recommendations.
+- Downloadable reports.
+
+### Business Plan
+
+- Team-oriented analysis.
+- Multiple workload comparisons.
+- More detailed reporting.
+- Shared optimisation insights.
+- Higher usage limits.
+
+### Enterprise Plan
+
+- Custom usage limits.
+- Organisation-level reporting.
+- Advanced integrations.
+- Dedicated support.
+- Custom commercial arrangements.
+
+The actual paid features and limits would need to be defined before launching subscriptions.
+
+## 4. Customer Lifetime Value (LTV)
+
+Customer Lifetime Value estimates the revenue generated by a customer over the period they remain subscribed.
+
+For an initial model, assume:
+
+- Average monthly revenue per paying customer: $99.
+- Gross margin: 80%.
+- Average customer lifetime: 18 months.
+
+Monthly gross profit per customer:
+
+\[
+99 \times 0.80 = \$79.20
+\]
+
+Estimated customer lifetime value:
+
+\[
+79.20 \times 18 = \$1,425.60
+\]
+
+Therefore, the illustrative gross-profit LTV is approximately **$1,426 per customer**.
+
+This calculation assumes a stable average revenue, margin, and customer lifetime. Actual values will depend on subscription mix, infrastructure costs, support costs, and churn.
+
+## 5. Customer Acquisition Cost (CAC)
+
+Customer Acquisition Cost represents the amount spent to acquire one paying customer.
+
+Since TokenPilot's initial strategy focuses on organic growth, the early acquisition approach can minimise advertising expenditure.
+
+Proposed acquisition channels include:
+
+| Channel | Estimated CAC | Approach |
+|---|---:|---|
+| Developer communities | $15 | Organic participation and useful discussions |
+| Content marketing | $25 | Educational posts and technical articles |
+| Direct founder outreach | $30 | Personalised outreach to potential customers |
+| Referral and shared reports | $10 | Organic discovery through shared reports |
+
+These are hypothetical planning estimates. They should eventually be replaced with actual channel expenditure divided by the number of paying customers acquired.
+
+## 6. Conversion Funnel
+
+TokenPilot's customer acquisition process can be represented through three major stages.
+
+**Stage 1 — Report Generation**
+
+A visitor uses TokenPilot to analyse an LLM workload and generates a cost report.
+
+**Stage 2 — Qualified Conversation**
+
+Users who identify meaningful optimisation opportunities may become interested in discussing their requirements further.
+
+**Stage 3 — Paid Conversion**
+
+Interested users can become paying customers by subscribing to a suitable plan.
+
+### Illustrative Conversion Assumptions
+
+Assume that out of 1,000 visitors:
+
+| Funnel stage | Conversion assumption | Users |
+|---|---:|---:|
+| Website visitors | — | 1,000 |
+| Successful report generation | 20% | 200 |
+| Qualified calls or sales conversations | 10% of reports | 20 |
+| Paying customers | 25% of conversations | 5 |
+
+The resulting visitor-to-customer conversion rate is:
+
+\[
+20\% \times 10\% \times 25\% = 0.5\%
+\]
+
+Under these assumptions, 1,000 website visitors generate five paying customers.
+
+These figures are illustrative and should be tested using actual product analytics and sales outcomes.
+
+## 7. Path to $1 Million ARR in 18 Months
+
+The long-term objective is to explore whether TokenPilot could reach $1 million in Annual Recurring Revenue within 18 months.
+
+Annual Recurring Revenue is calculated as:
+
+\[
+ARR = \text{Monthly Recurring Revenue} \times 12
+\]
+
+To reach $1 million ARR:
+
+\[
+MRR = \frac{1,000,000}{12}
+\]
+
+\[
+MRR \approx \$83,333
+\]
+
+Assuming an average paying customer generates $99 per month:
+
+\[
+\text{Required Customers}
+=
+\frac{83,333}{99}
+\]
+
+\[
+\approx 842 \text{ customers}
+\]
+
+Therefore, TokenPilot would need approximately 842 paying customers at an average monthly revenue of $99 to reach the target.
+
+### Illustrative Growth Milestones
+
+| Period | Target paying customers | Approximate MRR |
+|---|---:|---:|
+| Month 3 | 25 | $2,475 |
+| Month 6 | 100 | $9,900 |
+| Month 9 | 250 | $24,750 |
+| Month 12 | 450 | $44,550 |
+| Month 15 | 650 | $64,350 |
+| Month 18 | 842 | $83,358 |
+
+These milestones represent an ambitious growth scenario, not a forecast based on existing customer traction.
+
+Achieving them would require consistent customer acquisition, strong retention, a useful paid offering, and the ability to serve growing teams reliably.
+
+## 8. Improving Revenue and Retention
+
+Several factors could improve TokenPilot's unit economics over time.
+
+**Higher customer value:** More advanced reporting, team features, and integrations could make paid plans more valuable.
+
+**Organic distribution:** Shareable reports can introduce the product to new teams without requiring a paid advertising campaign.
+
+**Better conversion:** Improving the workload intake experience and introducing the planned interactive calculator could make it easier for users to experience the product's value.
+
+**Customer retention:** Historical cost analysis, monitoring, and budget alerts could encourage customers to use the platform continuously rather than only once.
+
+**Efficient infrastructure:** Keeping cost calculations deterministic and controlling unnecessary LLM calls can help manage operational expenditure.
+
+## 9. Risks and Assumptions
+
+The business model depends on several assumptions that require validation.
+
+- Users must experience enough financial value to justify paying for the product.
+- The proposed subscription prices must match customer willingness to pay.
+- Customer acquisition costs must remain sustainable.
+- Gross margins must account for AI API usage, hosting, storage, and support.
+- Customers must continue using the product to justify recurring subscriptions.
+- The projected customer growth must be supported by actual acquisition channels.
+
+A major risk is that many users may only need occasional cost estimates. TokenPilot must therefore develop recurring value through features such as monitoring, historical analysis, and team-level reporting.
+
+## 10. Conclusion
+
+TokenPilot has the potential to become a SaaS product serving developers, startups, and businesses that regularly use LLM APIs.
+
+The initial freemium approach can attract users, while advanced analysis and business-oriented capabilities can create opportunities for paid subscriptions.
+
+The proposed path to $1 million ARR demonstrates the scale of customer acquisition and recurring revenue required to build a sustainable business.
+
+However, these projections should be treated as hypotheses to validate through real customer conversations, willingness-to-pay testing, conversion tracking, and retention data.
+
+The priority should be to establish genuine customer value first and scale the business only when the unit economics support it.

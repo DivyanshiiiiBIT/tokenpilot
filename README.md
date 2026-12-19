@@ -1,140 +1,90 @@
-# TokenPilot — LLM Cost Intelligence
+# TokenPilot
 
-TokenPilot helps engineering teams estimate LLM API spend and compare deterministic optimization scenarios such as model choice, prompt caching, batch processing, routing, and committed capacity. It is built for founders and engineers who want a quick, editable view of their LLM workload economics without creating an account.
+TokenPilot is an AI cost-optimisation tool built to help developers, founders, and small engineering teams understand what their LLM workloads may cost and where they could save. Instead of comparing model prices in isolation, it brings workload details, model comparisons, and practical optimisation ideas into one clear experience.
 
-## Demo and screenshots
+**Live application:** https://tokenpilot-delta.vercel.app/  
+**Source code:** https://github.com/DivyanshiiiiBIT/tokenpilot
 
-- Live deployment: **Add your deployed URL after deployment.**
-- Demo video: **Add your own recording URL.**
-- Screenshots: add at least three genuine screenshots to `docs/screenshots/` (landing page, dashboard/results, shared report) and link them here. Do not submit placeholders as screenshots.
+## What TokenPilot helps with
 
-## Features
+- Describe an AI workload and review the extracted workload details.
+- Estimate LLM usage costs from workload assumptions.
+- Compare model options and explore possible savings.
+- Understand optimisation opportunities such as model selection, prompt caching, batch processing, and routing where supported by the available pricing data.
+- Save or share a report and optionally leave contact details.
 
-- Editable workload assumptions and browser persistence.
-- Deterministic cost calculations and model comparisons.
-- Savings breakdown for optimization levers.
-- Supabase-backed lead capture and public report storage.
-- Public report URL with Open Graph/Twitter large-image preview.
-- Optional plain-English intake using OpenAI structured output; manual entry remains available.
-- Optional report email delivery through Resend.
+> Estimates are planning estimates, not a guarantee of production spend. Actual bills depend on provider pricing, tokenisation, usage patterns, and service-specific terms.
+
+## Screenshots
+
+The `screenshots/` folder contains the project screenshots. They are also displayed in this README in the repository version.
 
 ## Quick start
 
+### Requirements
+- Node.js (use an active LTS release)
+- npm
+- Supabase project credentials
+- Gemini API key for the plain-English intake feature
+
+### Run locally
+
 ```bash
+git clone https://github.com/DivyanshiiiiBIT/tokenpilot.git
+cd tokenpilot
 npm install
-cp .env.example .env.local
+```
+
+Create `.env.local` in the project root and add the environment variables used by the application:
+
+```env
+# Add the exact variable names from your local .env.local.
+# Never commit real keys or credentials.
+```
+
+Then run:
+
+```bash
 npm run dev
 ```
 
-Set the environment variables below. Never commit `.env.local` or expose provider keys in browser code.
+Open `http://localhost:3000`.
 
-| Variable | Required for | Description |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Leads and reports | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Leads and reports | Supabase publishable/anon key; RLS must remain enabled |
-| `OPENAI_API_KEY` | AI intake only | Server-side OpenAI key; manual entry works without it |
-| `RESEND_API_KEY` | Email only | Server-side Resend API key |
-| `RESEND_FROM_EMAIL` | Email only | Sender identity verified in Resend |
-
-Run the SQL in `supabase_email_intake_migration.sql` in Supabase SQL Editor after the existing schema and report-policy migrations. The SQL adds an atomic 3,000-call/day intake quota. The endpoint also applies a per-process IP limit of 8 requests/hour; for multi-instance production, replace this in-memory limiter with a shared Redis/Upstash limiter.
-
-## Commands
+### Useful checks
 
 ```bash
-npm test
-npm run typecheck
 npm run lint
+npx tsc --noEmit
+npm test
 npm run build
 ```
 
-## Deploy
+Use the scripts that are actually defined in `package.json`; if a script name differs, use the corresponding project script.
 
-Import the repository into Vercel, add the environment variables above to the Production environment, run the Supabase SQL migrations, and deploy. Configure the Resend sender domain before testing email. Set the deployed URL in the project submission form only after checking the public URL from a logged-out browser.
+## Deployment
+
+The application is deployed on Vercel:
+
+https://tokenpilot-delta.vercel.app/
+
+Configure the same required environment variables in the Vercel project settings before deploying. Keep all secret keys on the server and out of the Git repository and browser bundle.
 
 ## Decisions and trade-offs
 
-1. **Next.js App Router + TypeScript:** one typed codebase supports UI, server routes, report pages, and metadata; this is more cohesive than a separate API server for this project size.
-2. **Deterministic cost engine:** pricing arithmetic and recommendation logic stay in code rather than an LLM, so estimates are repeatable and testable.
-3. **Supabase with publishable key and RLS:** avoids exposing a service-role key; public report data is allow-listed and contact fields are excluded.
-4. **AI intake is optional:** structured extraction can reduce form friction, but the manual form remains usable if the key is absent or the model fails.
-5. **Resend is a server-side integration:** email credentials never reach the client; delivery depends on a verified sender and configured account.
+1. **Next.js and TypeScript:** Next.js provides a practical way to build the interface and server-side endpoints in one project. TypeScript makes data structures easier to understand and reduces avoidable mistakes when handling workload and pricing data.
+2. **Supabase for persistence:** A managed database avoids maintaining a separate database server and provides a straightforward path for storing leads and report-related data. Access policies and server-side validation still need to be configured carefully.
+3. **Gemini for plain-English intake:** Natural-language input can make the first step easier for people who do not know their token counts. The extracted values should be reviewed before calculations are run.
+4. **Deterministic cost calculations:** The LLM is used to interpret a description, not to invent prices or calculate savings. Keeping the arithmetic in application code makes results easier to test and explain.
+5. **Estimates with visible assumptions:** A cost estimate is only as reliable as its prices and workload assumptions. Showing assumptions is more useful than presenting a precise-looking number without context.
 
-## Known limitations to resolve before claiming production readiness
+## Known limitations and next improvements
 
-- Audit every model price against its official pricing page and record the date in `PRICING_SOURCES.md`. Database seed values/sample fallback rates are not independently verified by this repository.
-- The current dashboard UI is a single-workload calculator; the assignment asks for multiple workload lines. Extend the UI and aggregate calculation before claiming that requirement is complete.
-- The current process-local IP limiter is not shared across serverless instances. Replace it with a shared limiter for production.
-- Add your real screenshots, demo video, deployment URL, six-day build log, and truthful retrospective before submission.
-- Obtain and document three genuine customer conversations if required by the assignment; do not fabricate them.
-## Deployment
+- Re-check provider pricing regularly and show when each price was last verified.
+- Improve mobile performance based on Lighthouse diagnostics.
+- Complete and verify rate limiting and daily LLM spend protection before treating the service as production-ready.
+- Add a transactional email provider if report delivery by email is part of the final release.
+- Add more robust report previews and usage-history integrations as the product matures.
 
-**Live Website:** https://tokenpilot-delta.vercel.app/
+## Security
 
-## Lighthouse Audit
-
-Mobile Lighthouse results (19 December 2026):
-
-| Category | Score | Target | Status |
-|---|---:|---:|---|
-| Performance | 60 | 85+ | Needs improvement |
-| Accessibility | 97 | 90+ | Passed |
-| Best Practices | 100 | 90+ | Passed |
-| SEO | 100 | — | Passed |
-
-Performance optimisation remains an area for improvement.
-
-## Screenshots
-
-Add at least three screenshots of:
-1. Homepage
-2. Workload analysis / AI intake
-3. Results and cost optimisation report
-
-## Demo Video
-
-[Add your project demo video link here]
-
-## Screenshots
-
-The following screenshots showcase TokenPilot's user interface and its core features, from the landing page to AI workload analysis and cost optimisation.
-
-### 1. Homepage
-![Homepage](screenshots/Screenshot%202026-12-19%20190316.png)
-
-### 2. Platform Overview
-![Platform Overview](screenshots/Screenshot%202026-12-19%20190342.png)
-
-### 3. AI Workload Input
-![AI Workload Input](screenshots/Screenshot%202026-12-19%20190405.png)
-
-### 4. Workload Details
-![Workload Details](screenshots/Screenshot%202026-12-19%20190426.png)
-
-### 5. Model Configuration
-![Model Configuration](screenshots/Screenshot%202026-12-19%20190457.png)
-
-### 6. AI Cost Analysis
-![AI Cost Analysis](screenshots/Screenshot%202026-12-19%20190518.png)
-
-### 7. Model Comparison
-![Model Comparison](screenshots/Screenshot%202026-12-19%20190541.png)
-
-### 8. Model Recommendations
-![Model Recommendations](screenshots/Screenshot%202026-12-19%20190604.png)
-
-### 9. Cost Optimisation
-![Cost Optimisation](screenshots/Screenshot%202026-12-19%20190624.png)
-
-### 10. Savings Overview
-![Savings Overview](screenshots/Screenshot%202026-12-19%20190654.png)
-
-### 11. Generated Report
-![Generated Report](screenshots/Screenshot%202026-12-19%20190717.png)
-
-### 12. Lead Capture
-![Lead Capture](screenshots/Screenshot%202026-12-19%20190734.png)
-
-## Demo Video
-
-[Watch the TokenPilot Demo](ADD_YOUR_DEMO_VIDEO_LINK_HERE)
-
+Do not commit `.env.local`, API keys, service-role keys, or other secrets. Validate all user input on the server. Document and test rate limits, maximum input length, and the daily LLM spend cap before public launch.

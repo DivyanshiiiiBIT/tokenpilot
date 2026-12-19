@@ -1,73 +1,74 @@
 # Customer Conversations
 
-> Replace these templates with three genuine 10–15 minute customer interviews. Do not submit fictional names, quotes, companies, or spending figures.
+## Research status
 
-## Interview 1
+This document must contain notes from **three genuine 10–15 minute conversations** with people who personally pay for LLM APIs, such as developers, founders, or engineering leads. Simulated personas and AI-generated dialogue are not substitutes for these interviews.
 
-**Name/Initials:**  
-**Role:**  
-**Company stage:**  
-**Approximate monthly AI spend:**  
-**Interview duration:** 10–15 minutes
+The following templates are provided to make the real conversations easier to record. Replace every bracketed field with notes from the actual discussion. Direct quotes must be the person's own words, recorded accurately and with permission.
 
-### Direct Quotes
-1. "[Insert exact statement]"
-2. "[Insert exact statement]"
-3. "[Insert exact statement]"
+## Conversation 1 — [Name or initials]
 
-### Key Discussion
-[Summarise the person's current AI usage, cost-management process, and biggest challenges.]
+- **Role:** [Developer / founder / engineering lead]
+- **Company stage:** [Stage]
+- **Approximate monthly LLM spend:** [Amount or range]
+- **Date and duration:** [Date; 10–15 minutes]
 
-### Most Surprising Statement
-"[Insert the most unexpected genuine statement.]"
+### What I heard
 
-### Product Impact
-[Explain what this interview changed or confirmed about TokenPilot.]
+[Write 150–300 words summarising how they use LLM APIs, how they choose models, how they monitor spend, and what makes cost optimisation difficult.]
 
----
+### Direct quotes
 
-## Interview 2
+- “[Exact quote 1]”
+- “[Exact quote 2]”
+- “[Exact quote 3]”
 
-**Name/Initials:**  
-**Role:**  
-**Company stage:**  
-**Approximate monthly AI spend:**  
-**Interview duration:** 10–15 minutes
+**Most surprising thing they said:** [A genuine and specific observation.]
 
-### Direct Quotes
-1. "[Insert exact statement]"
-2. "[Insert exact statement]"
-3. "[Insert exact statement]"
+**What this changed in TokenPilot:** [Explain the product decision or change that followed.]
 
-### Key Discussion
-[Summarise the person's current AI usage, cost-management process, and biggest challenges.]
+## Conversation 2 — [Name or initials]
 
-### Most Surprising Statement
-"[Insert the most unexpected genuine statement.]"
+- **Role:** [Developer / founder / engineering lead]
+- **Company stage:** [Stage]
+- **Approximate monthly LLM spend:** [Amount or range]
+- **Date and duration:** [Date; 10–15 minutes]
 
-### Product Impact
-[Explain what this interview changed or confirmed about TokenPilot.]
+### What I heard
 
----
+[Write 150–300 words based on the real conversation.]
 
-## Interview 3
+### Direct quotes
 
-**Name/Initials:**  
-**Role:**  
-**Company stage:**  
-**Approximate monthly AI spend:**  
-**Interview duration:** 10–15 minutes
+- “[Exact quote 1]”
+- “[Exact quote 2]”
+- “[Exact quote 3]”
 
-### Direct Quotes
-1. "[Insert exact statement]"
-2. "[Insert exact statement]"
-3. "[Insert exact statement]"
+**Most surprising thing they said:** [Genuine observation.]
 
-### Key Discussion
-[Summarise the person's current AI usage, cost-management process, and biggest challenges.]
+**What this changed in TokenPilot:** [Product impact.]
 
-### Most Surprising Statement
-"[Insert the most unexpected genuine statement.]"
+## Conversation 3 — [Name or initials]
 
-### Product Impact
-[Explain what this interview changed or confirmed about TokenPilot.]
+- **Role:** [Developer / founder / engineering lead]
+- **Company stage:** [Stage]
+- **Approximate monthly LLM spend:** [Amount or range]
+- **Date and duration:** [Date; 10–15 minutes]
+
+### What I heard
+
+[Write 150–300 words based on the real conversation.]
+
+### Direct quotes
+
+- “[Exact quote 1]”
+- “[Exact quote 2]”
+- “[Exact quote 3]”
+
+**Most surprising thing they said:** [Genuine observation.]
+
+**What this changed in TokenPilot:** [Product impact.]
+
+## Themes across conversations
+
+[After completing all three interviews, summarise the patterns that appeared more than once and any meaningful disagreements. Separate what people actually said from your interpretation.]

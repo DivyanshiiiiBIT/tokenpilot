@@ -1,24 +1,73 @@
-# Pricing sources — verification required
+# PRICING_SOURCES.md
 
-**Important:** Existing database rows and fallback rates in this project have not been audited against current official provider pages in this repository. Do not describe them as verified or submit a guessed checked date. Replace each row below with the exact model IDs and per-1M-token input/output prices used by your Supabase `model_catalog` and pricing table.
+## Purpose
 
-Use official sources:
+This document records the pricing references used by TokenPilot to estimate monthly LLM costs and potential savings. Pricing is provider-dependent and can change, so all calculations should be traceable to an official provider source.
 
-- OpenAI: https://openai.com/api/pricing/
-- Anthropic: https://www.anthropic.com/pricing#api
-- Google Gemini: https://ai.google.dev/gemini-api/docs/pricing
-- Mistral: https://mistral.ai/pricing
-- DeepSeek: https://api-docs.deepseek.com/quick_start/pricing
-- Groq (hosted open-weight models): https://groq.com/pricing/
-- Together AI (hosted open-weight models): https://www.together.ai/pricing
+**Important:** The model names and prices below must match the values actually implemented in the TokenPilot cost engine. Do not treat an example or placeholder as a verified price.
 
-For every configured model, record input and output price per 1M tokens, cache read/write prices where supported, batch price where supported, exact official URL, and the date you checked it. If a price cannot be confirmed, label it `unverified` in the UI and exclude it from claims of real savings.
+## Pricing Reference
 
-## Required per-model record format
+### OpenAI
 
-```text
-## [Provider]
-- [Exact model ID]: input $[x] / output $[y] per 1M tokens — [official model pricing URL] — checked YYYY-MM-DD
-- Prompt caching: write $[x] / read $[y] per 1M tokens — [official URL] — checked YYYY-MM-DD (or Not supported)
-- Batch: [discount/rate] — [official URL] — checked YYYY-MM-DD (or Not supported)
-```
+| Model | Input price / 1M tokens | Output price / 1M tokens | Official source | Date checked |
+|---|---:|---:|---|---|
+| [Add implemented model] | [Verify] | [Verify] | https://openai.com/api/pricing/ | [YYYY-MM-DD] |
+
+### Anthropic
+
+| Model | Input price / 1M tokens | Output price / 1M tokens | Official source | Date checked |
+|---|---:|---:|---|---|
+| [Add implemented model] | [Verify] | [Verify] | https://www.anthropic.com/pricing | [YYYY-MM-DD] |
+
+If prompt caching is included in the engine, document its prices separately:
+
+| Model | Cache write price / 1M tokens | Cache read price / 1M tokens | Official source | Date checked |
+|---|---:|---:|---|---|
+| [Add implemented model] | [Verify] | [Verify] | https://www.anthropic.com/pricing | [YYYY-MM-DD] |
+
+### Google Gemini
+
+| Model | Input price / 1M tokens | Output price / 1M tokens | Official source | Date checked |
+|---|---:|---:|---|---|
+| [Add implemented model] | [Verify] | [Verify] | https://ai.google.dev/gemini-api/docs/pricing | [YYYY-MM-DD] |
+
+Include Gemini here if its pricing is used by the cost engine. If Gemini is only used for AI-powered workload intake, distinguish that API cost from the model prices being compared by the engine.
+
+## Pricing Calculation
+
+The basic token-based cost calculation is:
+
+\[
+\text{Cost} =
+\frac{\text{Input Tokens}}{1,000,000}\times\text{Input Price}
++
+\frac{\text{Output Tokens}}{1,000,000}\times\text{Output Price}
+\]
+
+For example, input and output tokens are priced separately because providers generally publish different rates for them.
+
+Any additional pricing rules, such as cached input, batch processing, or committed capacity, should be documented separately and included only when they are actually implemented.
+
+## Pricing Assumptions
+
+- Prices are recorded in USD unless explicitly stated otherwise.
+- Input and output token rates are treated separately.
+- Model prices are based on official provider documentation, not third-party estimates.
+- Any assumed discounts must be clearly identified as assumptions rather than standard provider prices.
+- Pricing changes may affect the estimated monthly cost and projected savings.
+
+## Verification Checklist
+
+Before submitting this document:
+
+- [ ] Confirm every model listed is present in the actual cost engine.
+- [ ] Copy the exact input and output prices from official provider pages.
+- [ ] Add cache write/read prices wherever caching is priced by the engine.
+- [ ] Add the actual date each price was checked.
+- [ ] Remove providers and pricing features that are not used.
+- [ ] Confirm that the engine's calculations use the same units as the documented prices.
+
+## Limitations
+
+Provider pricing can change over time. These references represent the pricing checked on the dates recorded above; they should not be interpreted as a guarantee of future API costs.
