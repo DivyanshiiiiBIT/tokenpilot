@@ -66,3 +66,30 @@ Import the repository into Vercel, add the environment variables above to the Pr
 - The current process-local IP limiter is not shared across serverless instances. Replace it with a shared limiter for production.
 - Add your real screenshots, demo video, deployment URL, six-day build log, and truthful retrospective before submission.
 - Obtain and document three genuine customer conversations if required by the assignment; do not fabricate them.
+## Deployment
+
+**Live Website:** https://tokenpilot-delta.vercel.app/
+
+## Lighthouse Audit
+
+Mobile Lighthouse results (19 December 2026):
+
+| Category | Score | Target | Status |
+|---|---:|---:|---|
+| Performance | 60 | 85+ | Needs improvement |
+| Accessibility | 97 | 90+ | Passed |
+| Best Practices | 100 | 90+ | Passed |
+| SEO | 100 | — | Passed |
+
+Performance optimisation remains an area for improvement.
+
+## Screenshots
+
+Add at least three screenshots of:
+1. Homepage
+2. Workload analysis / AI intake
+3. Results and cost optimisation report
+
+## Demo Video
+
+[Add your project demo video link here]
