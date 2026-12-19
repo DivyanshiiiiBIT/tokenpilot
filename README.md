@@ -88,3 +88,6 @@ Configure the same required environment variables in the Vercel project settings
 ## Security
 
 Do not commit `.env.local`, API keys, service-role keys, or other secrets. Validate all user input on the server. Document and test rate limits, maximum input length, and the daily LLM spend cap before public launch.
+
+
+## Project Screenshots
