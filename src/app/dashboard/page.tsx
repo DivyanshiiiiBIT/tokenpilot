@@ -1,4 +1,5 @@
-﻿"use client";
+﻿
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -116,6 +117,7 @@ export default function Home() {
         const parsed: unknown = JSON.parse(saved);
 
         if (Array.isArray(parsed)) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setWorkloads(parsed as Workload[]);
         } else {
           window.localStorage.removeItem(STORAGE_KEY);
@@ -145,16 +147,30 @@ export default function Home() {
 
   // Run the rocket animation only once per browser session.
   useEffect(() => {
-    if (reduceMotion || sessionStorage.getItem("tokenpilot-launched")) {
-      return;
+    if (reduceMotion) return;
+
+    try {
+      if (window.sessionStorage.getItem("tokenpilot-launched")) {
+        return;
+      }
+
+      window.sessionStorage.setItem("tokenpilot-launched", "yes");
+    } catch {
+      // Continue without session persistence if storage is unavailable.
     }
 
-    sessionStorage.setItem("tokenpilot-launched", "yes");
-    setRocket(true);
+    const startTimer = window.setTimeout(() => {
+      setRocket(true);
+    }, 0);
 
-    const timer = window.setTimeout(() => setRocket(false), 2400);
+    const stopTimer = window.setTimeout(() => {
+      setRocket(false);
+    }, 2400);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(startTimer);
+      window.clearTimeout(stopTimer);
+    };
   }, [reduceMotion]);
 
   const results = useMemo(

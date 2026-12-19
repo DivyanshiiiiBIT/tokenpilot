@@ -375,6 +375,7 @@ export default function Dashboard() {
             typeof parsed === "object" &&
             !Array.isArray(parsed)
           ) {
+            
             setWorkload({
               ...defaults,
               ...parsed,
