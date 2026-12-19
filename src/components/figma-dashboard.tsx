@@ -362,43 +362,43 @@ export default function Dashboard() {
   const [parsingIntake, setParsingIntake] = useState(false);
 
   // Restore saved workload after the first render.
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        const saved = window.localStorage.getItem(STORAGE_KEY);
+useEffect(() => {
+  const timer = window.setTimeout(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
 
-        if (saved) {
-          const parsed: unknown = JSON.parse(saved);
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
 
-          if (
-            parsed &&
-            typeof parsed === "object" &&
-            !Array.isArray(parsed)
-          ) {
-            
-            setWorkload({
-              ...defaults,
-              ...parsed,
-            });
+        if (
+          parsed &&
+          typeof parsed === "object" &&
+          !Array.isArray(parsed)
+        ) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setWorkload({
+            ...defaults,
+            ...parsed,
+          });
 
-            setScenario("custom");
-          } else {
-            window.localStorage.removeItem(STORAGE_KEY);
-          }
-        }
-      } catch {
-        try {
+          setScenario("custom");
+        } else {
           window.localStorage.removeItem(STORAGE_KEY);
-        } catch {
-          // Storage may be unavailable.
         }
-      } finally {
-        setHydrated(true);
       }
-    }, 0);
+    } catch {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Storage may be unavailable.
+      }
+    } finally {
+      setHydrated(true);
+    }
+  }, 0);
 
-    return () => window.clearTimeout(timer);
-  }, []);
+  return () => window.clearTimeout(timer);
+}, []);
 
   // Persist workload only after saved data has been restored.
   useEffect(() => {
